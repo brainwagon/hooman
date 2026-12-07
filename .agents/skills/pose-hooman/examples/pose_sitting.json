@@ -1,0 +1,26 @@
+{
+  "name": "Relaxed Sitting",
+  "ground_feet": true,
+  "mirror": "L->R",
+  "rotations": {
+    "Hips": [-6, 0, 0],
+    "Spine": [8, 0, 0],
+    "Spine1": [6, 0, 0],
+    "Head": [-4, 0, 0],
+    "LeftShoulder": [0, 0, -5],
+    "LeftArm": [0, -24, -64],
+    "LeftForeArm": [0, -46, 0],
+    "LeftHand": [0, 0, -12],
+    "LeftHandIndex1": [0, 0, -22],
+    "LeftHandIndex2": [0, 0, -28],
+    "LeftHandMiddle1": [0, 0, -26],
+    "LeftHandMiddle2": [0, 0, -32],
+    "LeftHandRing1": [0, 0, -30],
+    "LeftHandRing2": [0, 0, -34],
+    "LeftHandPinky1": [0, 0, -34],
+    "LeftHandPinky2": [0, 0, -36],
+    "LeftUpLeg": [-84, 6, 8],
+    "LeftLeg": [90, 0, 0],
+    "LeftFoot": [0, 0, 0]
+  }
+}

@@ -87,6 +87,25 @@ python3 render_preview.py
 
 ---
 
+## Agent Skill: `pose-hooman`
+
+This repository includes an Antigravity workspace skill at `.agents/skills/pose-hooman/` that teaches AI agents (and provides a CLI tool for humans) how to pose, biomechanically validate, visually render, and export posed `.glb` files from `human_male_6ft.glb`:
+
+```bash
+# List all 65 Mixamo bones
+python3 .agents/skills/pose-hooman/scripts/pose_character.py --list-bones
+
+# Validate biomechanics, render a 4-view preview, and export a posed GLB
+python3 .agents/skills/pose-hooman/scripts/pose_character.py \
+  --pose .agents/skills/pose-hooman/examples/pose_salute.json \
+  --render salute_preview.png \
+  --skeleton \
+  --out-glb salute_posed.glb \
+  --strict
+```
+
+---
+
 ## Repository Contents
 
 - `human_male_6ft.glb` — Rigged 6'0" male human model (glTF 2.0 binary)
@@ -94,4 +113,5 @@ python3 render_preview.py
 - `generate_human.py` — Procedural all-quad mesh, Catmull-Clark subdivision, Mixamo rig, Laplacian skinning, and GLB 2.0 exporter
 - `build_viewer.py` — Generates `viewer.html` with `human_male_6ft.glb` embedded
 - `render_preview.py` — Pure-Python GLB loader, LBS poser, and software rasterizer for visual verification
+- `.agents/skills/pose-hooman/` — Workspace skill (`SKILL.md`, `references/rig_biomechanics.md`, `scripts/pose_character.py`, and example pose JSONs)
 - `preview_tpose.png`, `preview_details.png`, `preview_poses.png` — Rendered verification sheets

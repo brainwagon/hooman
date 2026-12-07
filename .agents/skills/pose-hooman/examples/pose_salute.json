@@ -1,0 +1,24 @@
+{
+  "name": "Military Salute",
+  "ground_feet": true,
+  "rotations": {
+    "Spine": [-2, 0, 0],
+    "Spine1": [-2, 0, 0],
+    "Head": [-3, 0, 0],
+    "RightShoulder": [0, 0, -8],
+    "RightArm": [-85, 22, 4],
+    "RightForeArm": [0, 126, 0],
+    "RightHand": [0, 10, 0],
+    "LeftShoulder": [0, 0, -4],
+    "LeftArm": [0, 0, -74],
+    "LeftForeArm": [0, -10, 0],
+    "LeftHandIndex1": [0, 0, -18],
+    "LeftHandIndex2": [0, 0, -24],
+    "LeftHandMiddle1": [0, 0, -22],
+    "LeftHandMiddle2": [0, 0, -28],
+    "LeftHandRing1": [0, 0, -26],
+    "LeftHandRing2": [0, 0, -32],
+    "LeftHandPinky1": [0, 0, -30],
+    "LeftHandPinky2": [0, 0, -35]
+  }
+}
