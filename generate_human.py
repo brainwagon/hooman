@@ -3,9 +3,10 @@
 Procedural 6'0" (1.8288 m) Male Human 3D Model Generator (GLB 2.0 + Mixamo Rig).
 
 Generates a single continuous, watertight, manifold, all-quad anatomical human
-mesh (subdivided via Catmull-Clark), rigged with a 65-bone Mixamo-compatible
-internal skeleton and smooth region-aware Laplacian-diffused blend weights,
-exported as a spec-compliant glTF 2.0 binary (.glb) file.
+mesh (subdivided via Catmull-Clark with high-resolution facial, ear, and neck
+anatomical sculpting), rigged with a 65-bone Mixamo-compatible internal skeleton
+and smooth region-aware Laplacian-diffused blend weights, exported as a
+spec-compliant glTF 2.0 binary (.glb) file.
 
 Zero external assets required — pure Python + NumPy + SciPy.
 """
@@ -225,6 +226,8 @@ def catmull_clark_subdivide(mesh: QuadMesh) -> QuadMesh:
 # =============================================================================
 
 HEIGHT = 1.8288  # Exactly 6 feet 0 inches in meters
+N_TORSO = 32     # 32 radial segments around torso/neck/head (-> 64 after subdiv!)
+N_LEG = 20       # 20 radial segments around each leg/foot (-> 40 after subdiv!)
 
 
 def smoothstep(edge0, edge1, x):
@@ -241,15 +244,16 @@ def angle_diff(a, b):
     return (a - b + math.pi) % (2.0 * math.pi) - math.pi
 
 
-def eval_torso_slice(y, n=24):
+def eval_torso_slice(y, n=N_TORSO):
     """
-    Generate a 24-vertex horizontal anatomical cross-section of the male
+    Generate a 32-vertex horizontal anatomical cross-section of the male
     pelvis, torso, shoulders, neck, or head at height y.
     Angle theta = 0 is +Z (front), pi/2 is +X (left), pi is -Z (back).
+    On the head, theta is smoothly clustered toward the front face (+Z) so
+    eyes, nose, lips, and brow receive ~1.5x denser horizontal resolution!
     """
-    # Strictly ascending y profile (np.interp requires ascending x!)
     profile = [
-        # (y,     rx,     rz_front, rz_back, z_off)
+        # (y,     rx,     rz_front, rz_back, z_off)  -- ASCENDING Y!
         (0.865, 0.175, 0.104, 0.128, -0.008),  # lower pelvis / gluteal fold
         (0.915, 0.180, 0.110, 0.138, -0.010),  # widest glutes / hip trochanter
         (0.975, 0.173, 0.114, 0.124, -0.004),  # upper glutes / hip
@@ -260,21 +264,21 @@ def eval_torso_slice(y, n=24):
         (1.345, 0.194, 0.138, 0.128, -0.004),  # full chest / pectorals
         (1.405, 0.204, 0.130, 0.126, -0.008),  # axilla / upper chest
         (1.455, 0.208, 0.114, 0.118, -0.012),  # shoulder mid / clavicle
-        (1.500, 0.198, 0.094, 0.105, -0.014),  # upper shoulder / deltoid top
-        (1.535, 0.142, 0.074, 0.084, -0.012),  # trapezius slope
-        (1.558, 0.068, 0.062, 0.067, -0.008),  # base of neck
-        (1.586, 0.059, 0.058, 0.062, -0.003),  # mid neck
-        (1.606, 0.058, 0.059, 0.062,  0.000),  # upper neck (right under jaw shelf!)
-        # Crisp jaw / chin emergence
-        (1.618, 0.064, 0.092, 0.064,  0.006),  # chin / lower mandible
-        (1.640, 0.071, 0.098, 0.072,  0.006),  # lower jaw / chin-lip
-        (1.662, 0.074, 0.100, 0.082,  0.004),  # mouth / lips
-        (1.682, 0.077, 0.101, 0.092,  0.002),  # upper lip / subnasale
-        (1.702, 0.079, 0.102, 0.100,  0.000),  # nose tip / cheekbones
-        (1.724, 0.080, 0.099, 0.104, -0.001),  # eyes / temples / occiput
-        (1.748, 0.081, 0.101, 0.105, -0.002),  # brow ridge / parietal
-        (1.774, 0.079, 0.098, 0.102, -0.003),  # vertical forehead
-        (1.798, 0.071, 0.088, 0.093, -0.004),  # upper forehead
+        (1.500, 0.198, 0.094, 0.098, -0.014),  # upper shoulder / deltoid top
+        (1.535, 0.140, 0.072, 0.076, -0.011),  # trapezius slope
+        (1.560, 0.068, 0.061, 0.066, -0.007),  # base of neck
+        (1.584, 0.059, 0.058, 0.062, -0.003),  # mid neck
+        (1.605, 0.058, 0.058, 0.062,  0.000),  # upper neck (under jaw shelf)
+        # Crisp jaw / chin emergence -> face -> cranium
+        (1.616, 0.063, 0.091, 0.064,  0.006),  # chin / lower mandible
+        (1.636, 0.070, 0.096, 0.071,  0.006),  # lower jaw / mentolabial
+        (1.656, 0.074, 0.099, 0.080,  0.004),  # mouth / lips
+        (1.676, 0.076, 0.100, 0.090,  0.002),  # philtrum / subnasale / jaw angle
+        (1.696, 0.078, 0.101, 0.098,  0.000),  # nose tip / cheekbones
+        (1.720, 0.080, 0.099, 0.104, -0.001),  # eyes / temples / occiput
+        (1.746, 0.081, 0.100, 0.105, -0.002),  # brow ridge / parietal
+        (1.774, 0.079, 0.097, 0.102, -0.003),  # vertical forehead
+        (1.798, 0.071, 0.087, 0.093, -0.004),  # upper forehead
         (1.815, 0.054, 0.066, 0.071, -0.005),  # upper cranium
         (1.825, 0.032, 0.038, 0.042, -0.005),  # near crown
     ]
@@ -284,14 +288,17 @@ def eval_torso_slice(y, n=24):
     rzb = float(np.interp(y, ys, [p[3] for p in profile]))
     z_off = float(np.interp(y, ys, [p[4] for p in profile]))
 
+    # Smoothly warp theta toward front face (+Z) above neck (y > 1.56) for extra facial resolution
+    face_warp = 0.28 * smoothstep(1.565, 1.625, y) * (1.0 - smoothstep(1.795, 1.825, y))
+
     pts = []
     for i in range(n):
-        th = 2.0 * math.pi * i / n
+        th_u = 2.0 * math.pi * i / n
+        th = th_u - face_warp * math.sin(th_u)
         st = math.sin(th)
         ct = math.cos(th)
         rz = rzf if ct >= 0.0 else rzb
 
-        # Superellipse fullness for chest/shoulders/hips
         sq = 0.0
         if 1.18 <= y <= 1.48:
             sq = 0.16 * gauss(y, 1.35, 0.12)
@@ -304,131 +311,279 @@ def eval_torso_slice(y, n=24):
 
         # --- Anatomical Torso Sculpting ---
         if y < 1.555:
-            # Pectorals (full male chest with clean lower pec shelf)
             pec_y = gauss(y, 1.355, 0.048)
             pec_side = gauss(abs(angle_diff(th, 0.0)), 0.46, 0.28)
             z += 0.018 * pec_y * pec_side
 
-            # Sternum groove (center chest indent)
             stern_y = gauss(y, 1.355, 0.065)
             stern_th = gauss(angle_diff(th, 0.0), 0.0, 0.15)
             z -= 0.010 * stern_y * stern_th
 
-            # Clavicle / collar bone ridge
             clav_y = gauss(y, 1.475, 0.016)
             clav_th = gauss(abs(angle_diff(th, 0.0)), 0.55, 0.35)
             z += 0.007 * clav_y * clav_th
 
-            # Abdominal wall & subtle obliques / linea alba
             abs_y = gauss(y, 1.16, 0.075)
             abs_side = gauss(abs(angle_diff(th, 0.0)), 0.32, 0.22)
             abs_mid = gauss(angle_diff(th, 0.0), 0.0, 0.10)
             z += 0.007 * abs_y * abs_side - 0.005 * abs_y * abs_mid
 
-            # Spinal furrow down back (theta = pi)
             spine_y = smoothstep(0.87, 0.95, y) * (1.0 - smoothstep(1.46, 1.54, y))
             spine_th = gauss(angle_diff(th, math.pi), 0.0, 0.16)
             z += 0.016 * spine_y * spine_th
 
-            # Scapulae & latissimus dorsi V-back fullness
             scap_y = gauss(y, 1.375, 0.065)
             scap_th = gauss(abs(angle_diff(th, math.pi)), 0.58, 0.30)
             z -= 0.013 * scap_y * scap_th
 
-            # Gluteal cheeks & cleft (y ~ 0.86..0.99)
             glut_y = gauss(y, 0.920, 0.050)
             glut_cheek = gauss(abs(angle_diff(th, math.pi)), 0.46, 0.28)
             glut_cleft = gauss(angle_diff(th, math.pi), 0.0, 0.14)
             z -= 0.022 * glut_y * glut_cheek
             z += 0.022 * glut_y * glut_cleft
 
-            # Trapezius slope (smooth muscular transition from shoulder ridge into neck)
             trap_y = gauss(y, 1.522, 0.042)
             y_local += 0.008 * trap_y * (0.3 - 0.5 * ct)
 
-            # Gentle anatomical groin/pubic arch at the bottom pelvis ring (y ~ 0.865)
+            # Gentle anatomical groin/pubic arch at bottom pelvis ring
             if y < 0.890:
                 pelv_t = 1.0 - smoothstep(0.865, 0.890, y)
                 a_f = abs(angle_diff(th, 0.0))
                 a_b = abs(angle_diff(th, math.pi))
-                # Pull front pubic arch & back gluteal cleft gently downward into a natural V
-                pubic_dip = gauss(a_f, 0.0, 0.30) * 0.020 + gauss(a_b, 0.0, 0.30) * 0.014
+                pubic_dip = gauss(a_f, 0.0, 0.28) * 0.020 + gauss(a_b, 0.0, 0.28) * 0.014
                 y_local -= pelv_t * pubic_dip
-                # Taper front/back medial vertices slightly inward toward midline
-                if i in (1, 11, 13, 23):
-                    x *= (1.0 - 0.28 * pelv_t)
+                if i in (1, 15, 17, 31):
+                    x *= (1.0 - 0.22 * pelv_t)
 
-            # Sternocleidomastoid subtle neck V-tendons
-            scm_y = gauss(y, 1.565, 0.025)
-            scm_th = gauss(abs(angle_diff(th, 0.0)), 0.35, 0.15)
-            z += 0.004 * scm_y * scm_th
-
-        # --- Anatomical Head & Face Sculpting ---
+        # --- Macro Head & Face Sculpting (base cage; fine detail added post-subdiv!) ---
         if y >= 1.608:
             a_front = abs(angle_diff(th, 0.0))
 
-            # Defined male chin & crisp mandible jawline
-            chin_y = gauss(y, 1.622, 0.012)
+            # Macro chin & mandible taper
+            chin_y = gauss(y, 1.622, 0.014)
             chin_th = gauss(a_front, 0.0, 0.26)
-            z += 0.014 * chin_y * chin_th
+            z += 0.010 * chin_y * chin_th
             y_local -= 0.008 * chin_y * chin_th
 
-            # Subtle mentolabial dimple between chin and lower lip
-            ml_y = gauss(y, 1.640, 0.007)
-            ml_th = gauss(a_front, 0.0, 0.22)
-            z -= 0.006 * ml_y * ml_th
+            jaw_y = gauss(y, 1.635, 0.028)
+            jaw_front = smoothstep(1.25, 0.22, a_front)
+            x *= (1.0 - 0.15 * jaw_y * jaw_front)
 
-            # Narrow lower jaw slightly anteriorly for clean masculine jawline taper
-            jaw_y = gauss(y, 1.635, 0.026)
-            jaw_front = smoothstep(1.2, 0.25, a_front)
-            x *= (1.0 - 0.14 * jaw_y * jaw_front)
+            # Macro nose projection (base support for high-res nostrils/bridge)
+            nose_tip = gauss(y, 1.692, 0.012) * gauss(a_front, 0.0, 0.14)
+            nose_bridge = gauss(y, 1.716, 0.016) * gauss(a_front, 0.0, 0.10)
+            z += 0.016 * nose_tip + 0.008 * nose_bridge
 
-            # Mouth / Lips (y ~ 1.652..1.674)
-            lip_lo = gauss(y, 1.652, 0.006) * gauss(a_front, 0.0, 0.23)
-            lip_hi = gauss(y, 1.666, 0.006) * gauss(a_front, 0.0, 0.23)
-            lip_seam = gauss(y, 1.659, 0.0035) * gauss(a_front, 0.0, 0.25)
-            z += 0.010 * (lip_lo + lip_hi) - 0.006 * lip_seam
+            # Macro eye socket concavity
+            orbit_y = gauss(y, 1.724, 0.012)
+            orbit_th = gauss(a_front, 0.36, 0.16)
+            z -= 0.009 * orbit_y * orbit_th
 
-            # Subnasale (recess right under nose before upper lip)
-            subn_y = gauss(y, 1.678, 0.006) * gauss(a_front, 0.0, 0.18)
-            z -= 0.005 * subn_y
+            # Macro brow ridge
+            brow_y = gauss(y, 1.746, 0.012)
+            brow_th = gauss(a_front, 0.24, 0.36)
+            z += 0.007 * brow_y * brow_th
 
-            # Nose tip & crisp nasal bridge (y ~ 1.686..1.734)
-            nose_tip = gauss(y, 1.694, 0.010) * gauss(a_front, 0.0, 0.14)
-            nose_bridge = gauss(y, 1.716, 0.014) * gauss(a_front, 0.0, 0.10)
-            z += 0.024 * nose_tip + 0.012 * nose_bridge
-
-            # Eye sockets (recessed orbits at theta ~ +-0.38, y ~ 1.720..1.736)
-            orbit_y = gauss(y, 1.726, 0.011)
-            orbit_th = gauss(a_front, 0.38, 0.17)
-            z -= 0.013 * orbit_y * orbit_th
-
-            # Masculine brow ridge (supraorbital prominence at y ~ 1.748)
-            brow_y = gauss(y, 1.748, 0.011)
-            brow_th = gauss(a_front, 0.26, 0.34)
-            z += 0.010 * brow_y * brow_th
-
-            # Cheekbones (zygomatic arch at y ~ 1.704, theta ~ +-0.68)
-            cheek_y = gauss(y, 1.704, 0.016)
+            # Macro cheekbones
+            cheek_y = gauss(y, 1.702, 0.018)
             cheek_th = gauss(a_front, 0.68, 0.22)
-            x += math.copysign(0.006 * cheek_y * cheek_th, st) if abs(st) > 1e-4 else 0.0
-            z += 0.006 * cheek_y * cheek_th
+            x += math.copysign(0.005 * cheek_y * cheek_th, st) if abs(st) > 1e-4 else 0.0
+            z += 0.005 * cheek_y * cheek_th
 
-            # Back-of-head nuchal taper under occiput (y ~ 1.635)
-            nuch_y = gauss(y, 1.635, 0.024)
+            # Back-of-head nuchal hollow under occiput
+            nuch_y = gauss(y, 1.632, 0.024)
             nuch_th = gauss(abs(angle_diff(th, math.pi)), 0.0, 0.55)
-            z += 0.014 * nuch_y * nuch_th
+            z += 0.015 * nuch_y * nuch_th
 
         pts.append([x, y_local, z])
 
     return pts
 
 
-def eval_leg_slice(y, side, n=16):
+def sculpt_head_highres_details(mesh: QuadMesh):
     """
-    Generate a 16-vertex horizontal anatomical cross-section for Left (side=+1)
+    Post-subdivision high-resolution anatomical sculpting pass on the head,
+    ears, and neck (~2,500+ subdivided vertices at ~4.5-5.5 mm spacing across
+    the face). Adds crisp, realistic sculptural features without Catmull-Clark
+    blurring:
+      - Recessed eye sockets, spherical eyeball domes, upper/lower eyelids & crease
+      - Masculine arched brow ridge & glabella
+      - Defined nasal bridge, tip, flared alae (wings), and subtle nostril hollows
+      - Philtrum, upper lip Cupid's bow, lip parting line, lower lip, mentolabial fold
+      - Squared masculine chin, defined mandibular jaw angle & cheekbones
+      - Concave ear concha bowl & outer helix rim
+      - Neck sternocleidomastoid V-muscles, Adam's apple & jugular notch
+    """
+    V = np.array(mesh.verts, dtype=np.float64)
+
+    for vi in range(len(V)):
+        reg = mesh.regions[vi]
+        if reg not in ("head", "neck", "torso"):
+            continue
+        x, y, z = V[vi]
+        if y < 1.475:
+            continue
+        ax = abs(x)
+        sx = 1.0 if x >= 0.0 else -1.0
+
+        dx, dy, dz = 0.0, 0.0, 0.0
+
+        # ---------------------------------------------------------------------
+        # A. NECK & COLLARBONE DETAIL (y in 1.48 .. 1.62)
+        # ---------------------------------------------------------------------
+        if 1.480 <= y <= 1.625 and z > -0.025:
+            # Sternocleidomastoid (SCM) diagonal V-muscles from mastoid to sternum
+            t_neck = np.clip((y - 1.495) / (1.615 - 1.495), 0.0, 1.0)
+            scm_x = 0.015 + 0.044 * t_neck
+            scm_z = 0.062 - 0.072 * t_neck
+            d_scm = math.hypot(ax - scm_x, (z - scm_z) * 0.7)
+            scm_env = math.sin(math.pi * t_neck)
+            scm_bump = 0.0042 * scm_env * gauss(d_scm, 0.0, 0.011)
+            dx += sx * scm_bump * 0.55
+            dz += scm_bump * 0.85
+
+            # Subtle laryngeal prominence (Adam's apple)
+            if z > 0.035:
+                adam = gauss(ax, 0.0, 0.011) * gauss(y, 1.568, 0.010)
+                dz += 0.0038 * adam
+
+                # Suprasternal (jugular) notch hollow between clavicles
+                notch = gauss(ax, 0.0, 0.016) * gauss(y, 1.496, 0.012)
+                dz -= 0.0050 * notch
+
+        # ---------------------------------------------------------------------
+        # B. HIGH-RES FACE SCULPTING (front hemisphere, y in 1.605 .. 1.790)
+        # ---------------------------------------------------------------------
+        if y >= 1.605 and z > 0.015:
+            front_mask = smoothstep(0.015, 0.048, z)
+
+            # 1. Supraorbital brow ridge (arched masculine brow + glabella dip)
+            brow_arch_y = 1.744 + 0.005 * math.sin(min(ax / 0.048, 1.0) * math.pi)
+            brow_env = gauss(y, brow_arch_y, 0.0085) * smoothstep(0.068, 0.042, ax)
+            glab_dip = 1.0 - 0.35 * gauss(ax, 0.0, 0.008)
+            dz += 0.0045 * brow_env * glab_dip * front_mask
+
+            # 2. Eye sockets, eyeballs, upper & lower eyelids (IPD = 64 mm -> x = +-0.032)
+            ex = ax - 0.032
+            ey = y - 1.724
+            # Recessed orbital cavity
+            r_orb = math.hypot(ex / 0.021, ey / 0.0135)
+            orb_recess = math.exp(-0.5 * r_orb * r_orb)
+            dz -= 0.0055 * orb_recess * front_mask
+
+            # Convex eyeball mound inside socket
+            r_ball = math.hypot(ex / 0.0125, (ey + 0.0005) / 0.0095)
+            ball_dome = math.exp(-0.5 * r_ball * r_ball)
+            dz += 0.0058 * ball_dome * front_mask
+
+            # Upper eyelid fold (arched curve above eye slit) & lid crease
+            eye_u = ex / 0.0155
+            if abs(eye_u) < 1.35:
+                lid_curve = 0.0030 * math.cos(min(abs(eye_u), 1.0) * math.pi * 0.5)
+                y_slit = 1.7230 + lid_curve * 0.35
+                y_up_lid = 1.7268 + lid_curve
+                y_up_crease = 1.7322 + lid_curve
+                y_lo_lid = 1.7182 - lid_curve * 0.35
+                h_env = gauss(eye_u, 0.0, 0.68)
+                dz -= 0.0026 * h_env * gauss(y, y_slit, 0.0022) * front_mask
+                dz += 0.0034 * h_env * gauss(y, y_up_lid, 0.0028) * front_mask
+                dz -= 0.0020 * h_env * gauss(y, y_up_crease, 0.0024) * front_mask
+                dz += 0.0018 * h_env * gauss(y, y_lo_lid, 0.0028) * front_mask
+
+            # 3. Detailed Nose (nasion, bridge, rounded lobule tip, flared wings, nostril hollows)
+            dz -= 0.0028 * gauss(ax, 0.0, 0.010) * gauss(y, 1.728, 0.007) * front_mask
+
+            bridge_y = smoothstep(1.686, 1.696, y) * (1.0 - smoothstep(1.720, 1.732, y))
+            bridge_t = np.clip((1.728 - y) / (1.728 - 1.690), 0.0, 1.0)
+            dz += (0.0040 + 0.0062 * bridge_t) * bridge_y * gauss(ax, 0.0, 0.0085) * front_mask
+
+            # Rounded masculine nasal tip lobule
+            tip = gauss(ax, 0.0, 0.0105) * gauss(y, 1.690, 0.0082)
+            dz += 0.0052 * tip * front_mask
+            dy -= 0.0014 * tip * front_mask
+
+            # Flared alae (nostril wings) & alar crease
+            ala = gauss(ax, 0.0145, 0.0055) * gauss(y, 1.6845, 0.0055)
+            dz += 0.0050 * ala * front_mask
+            dx += sx * 0.0028 * ala * front_mask
+
+            alar_crease = gauss(ax, 0.0195, 0.0038) * gauss(y, 1.687, 0.0065)
+            dz -= 0.0020 * alar_crease * front_mask
+
+            # Subtle nostril hollows under the wings
+            nostril = gauss(ax, 0.0085, 0.0038) * gauss(y, 1.6785, 0.0035)
+            dz -= 0.0045 * nostril * front_mask
+            dy += 0.0018 * nostril * front_mask
+
+            # Subnasale step right beneath nose
+            subn = gauss(ax, 0.0, 0.014) * gauss(y, 1.6765, 0.0042)
+            dz -= 0.0035 * subn * front_mask
+
+            # 4. Philtrum, Sculpted Lips (Cupid's bow), Mouth Corners & Mentolabial Fold
+            # Philtrum dimple + philtral ridges
+            phil_y = gauss(y, 1.6695, 0.0050)
+            dz -= 0.0022 * phil_y * gauss(ax, 0.0, 0.0045) * front_mask
+            dz += 0.0011 * phil_y * gauss(ax, 0.0068, 0.0035) * front_mask
+
+            # Mouth width ~52 mm (ax <= 0.026)
+            mouth_env = smoothstep(0.032, 0.018, ax)
+            # Cupid's bow: slight central dip at x=0, twin peaks at ax=0.0065
+            cupid = 0.0016 * gauss(ax, 0.0065, 0.0055) - 0.0010 * gauss(ax, 0.0, 0.0040)
+            y_lip_hi = 1.6625 + cupid
+            y_lip_seam = 1.6575 - 0.0010 * (ax / 0.026) ** 2
+            y_lip_lo = 1.6515 + 0.0012 * (ax / 0.026) ** 2
+
+            dz += 0.0055 * mouth_env * gauss(y, y_lip_hi, 0.0035) * front_mask
+            dz -= 0.0040 * mouth_env * gauss(y, y_lip_seam, 0.0022) * front_mask
+            dz += 0.0060 * smoothstep(0.028, 0.014, ax) * gauss(y, y_lip_lo, 0.0040) * front_mask
+
+            # Mouth corners (subtle modiolus recess)
+            corner = gauss(ax, 0.0265, 0.0050) * gauss(y, 1.6565, 0.0050)
+            dz -= 0.0028 * corner * front_mask
+
+            # Mentolabial furrow (trough between lower lip and chin)
+            mento = gauss(ax, 0.0, 0.020) * gauss(y, 1.6405, 0.0055)
+            dz -= 0.0042 * mento * front_mask
+
+            # 5. Masculine Chin, Cheekbones & Buccal Plane
+            # Slightly squared masculine chin
+            chin = smoothstep(0.028, 0.014, ax) * gauss(y, 1.6225, 0.0095)
+            dz += 0.0055 * chin * front_mask
+
+            # Cheekbone (zygomatic arch) & subtle sub-malar hollow
+            zygo = gauss(ax, 0.056, 0.014) * gauss(y, 1.706, 0.012)
+            dx += sx * 0.0032 * zygo
+            dz += 0.0030 * zygo * front_mask
+
+            cheek_hollow = gauss(ax, 0.048, 0.013) * gauss(y, 1.666, 0.016)
+            dx -= sx * 0.0028 * cheek_hollow
+            dz -= 0.0020 * cheek_hollow * front_mask
+
+        # ---------------------------------------------------------------------
+        # C. JAWLINE CORNER (GONIAL ANGLE) & EAR CONCHA / HELIX SCULPTING
+        # ---------------------------------------------------------------------
+        if 1.625 <= y <= 1.675 and ax > 0.045:
+            # Defined mandibular corner below ear
+            gon = gauss(y, 1.646, 0.012) * gauss(z, 0.004, 0.018)
+            dx += sx * 0.0035 * gon
+
+        # Ear concha bowl & helix rim sculpting (on extruded ear vertices!)
+        if reg == "head" and ax > 0.080 and 1.668 <= y <= 1.742 and -0.048 <= z <= 0.012:
+            # Center of ear bowl is slightly anterior & mid-height of pinna
+            concha = gauss(y, 1.703, 0.012) * gauss(z, -0.014, 0.010)
+            dx -= sx * 0.0042 * concha
+
+        V[vi, 0] += dx
+        V[vi, 1] += dy
+        V[vi, 2] += dz
+
+    mesh.verts = V.tolist()
+
+
+def eval_leg_slice(y, side, n=N_LEG):
+    """
+    Generate a 20-vertex horizontal anatomical cross-section for Left (side=+1)
     or Right (side=-1) leg from ankle (y=0.095) up to upper thigh (y=0.840).
-    Profile is strictly ASCENDING in y (required by np.interp!).
     """
     profile = [
         # (y,     cx_abs, z_off,  rx,     rz_front, rz_back)  -- ASCENDING Y!
@@ -450,18 +605,10 @@ def eval_leg_slice(y, side, n=16):
     rzf = float(np.interp(y, ys, [p[4] for p in profile]))
     rzb = float(np.interp(y, ys, [p[5] for p in profile]))
 
-    pts = []
-    # Match angular distribution of leg_top_L / leg_top_R cleanly!
-    # In leg_top_L:
-    #   i = 0 is pelvis[1] (~front-medial, th ~ -0.18 rad around thigh center)
-    #   i = 5 is pelvis[6] (outer left +X, th ~ +pi/2)
-    #   i = 10 is pelvis[11] (~back-medial, th ~ pi + 0.18)
-    #   i = 13 is floor_rows[3] (inner -X, th ~ 3*pi/2)
-    # Notice i=5 -> pi/2 and i=13 -> 3*pi/2 means phase = -pi/8 (= -0.3927) for L,
-    # and for R (where i=0 is pelvis[13] back-medial, i=5 is pelvis[18] outer right -X):
-    # i=5 -> 3*pi/2 and i=13 -> pi/2 means phase = pi - pi/8!
-    phase = (-math.pi / 8.0) if side == 1 else (math.pi - math.pi / 8.0)
+    # Exact angular phase matching 20-vert pelvis bifurcation (i=7 -> +X, i=17 -> -X)
+    phase = (-0.2 * math.pi) if side == 1 else (0.8 * math.pi)
 
+    pts = []
     for i in range(n):
         th = 2.0 * math.pi * i / n + phase
         st = math.sin(th)
@@ -471,36 +618,29 @@ def eval_leg_slice(y, side, n=16):
         x = cx + rx * st
         z = z_off + rz * ct
 
-        # Quadriceps anterior/lateral sweep on thigh
         quad_y = gauss(y, 0.680, 0.090)
         quad_th = gauss(angle_diff(th, 0.0), 0.0, 0.48)
         z += 0.008 * quad_y * quad_th
 
-        # Patella (kneecap) prominence at front of knee
         pat_y = gauss(y, 0.510, 0.026)
         pat_th = gauss(angle_diff(th, 0.0), 0.0, 0.35)
         z += 0.009 * pat_y * pat_th
 
-        # Popliteal hollow behind knee
         pop_th = gauss(angle_diff(th, math.pi), 0.0, 0.35)
         z += 0.007 * pat_y * pop_th
 
-        # Gastrocnemius calf muscle bulge posteriorly & slightly laterally/medially
         calf_y = gauss(y, 0.355, 0.055)
         calf_th = gauss(angle_diff(th, math.pi), 0.0, 0.52)
         z -= 0.010 * calf_y * calf_th
 
-        # Anterior shin (tibia) crest
         shin_y = smoothstep(0.14, 0.22, y) * (1.0 - smoothstep(0.40, 0.48, y))
         shin_th = gauss(angle_diff(th, 0.0), 0.0, 0.28)
         z += 0.005 * shin_y * shin_th
 
-        # Subtle malleoli (ankle bone bumps medially/laterally)
         mal_y = gauss(y, 0.098, 0.016)
         mal_lat = gauss(abs(angle_diff(th, math.pi / 2.0)), 0.0, 0.28) + gauss(abs(angle_diff(th, -math.pi / 2.0)), 0.0, 0.28)
         x += math.copysign(0.003 * mal_y * mal_lat, st) if abs(st) > 1e-4 else 0.0
 
-        # Ensure clean medial separation so inner thighs never cross x = 0
         if side == 1:
             x = max(x, 0.008)
         else:
@@ -511,25 +651,20 @@ def eval_leg_slice(y, side, n=16):
     return pts
 
 
-def eval_foot_rings(side, n=16):
-    """
-    Generate the sequence of 16-vertex rings transitioning smoothly from the
-    ankle (y=0.095) around the heel into the horizontal foot, ending at the
-    toes tip (z=0.196). Matches exact angular phase of eval_leg_slice!
-    """
+def eval_foot_rings(side, n=N_LEG):
+    """Generate 20-vertex rings transitioning from ankle around heel into foot."""
     cx = side * 0.100
-    phase = (-math.pi / 8.0) if side == 1 else (math.pi - math.pi / 8.0)
+    phase = (-0.2 * math.pi) if side == 1 else (0.8 * math.pi)
 
     specs = [
-        # (cy,    cz,     tilt, rx,    r_pos, r_neg, flat_y, arch_lift)
-        (0.078, -0.009, 12.0, 0.036, 0.044, 0.044, None,  0.000),  # upper ankle bend
-        (0.058, -0.004, 34.0, 0.037, 0.046, 0.046, 0.000, 0.000),  # talus / heel bend
-        (0.041,  0.008, 58.0, 0.039, 0.047, 0.044, 0.000, 0.002),  # heel turn
-        (0.035,  0.038, 82.0, 0.042, 0.042, 0.035, 0.000, 0.006),  # heel-to-arch
-        (0.030,  0.080, 90.0, 0.045, 0.032, 0.030, 0.000, 0.007),  # midfoot / arch
-        (0.023,  0.128, 90.0, 0.050, 0.023, 0.023, 0.000, 0.000),  # ball of foot
-        (0.017,  0.170, 90.0, 0.047, 0.017, 0.017, 0.000, 0.000),  # toe base
-        (0.014,  0.195, 90.0, 0.038, 0.013, 0.014, 0.000, 0.000),  # toe box taper
+        (0.078, -0.009, 12.0, 0.036, 0.044, 0.044, None,  0.000),
+        (0.058, -0.004, 34.0, 0.037, 0.046, 0.046, 0.000, 0.000),
+        (0.041,  0.008, 58.0, 0.039, 0.047, 0.044, 0.000, 0.002),
+        (0.035,  0.038, 82.0, 0.042, 0.042, 0.035, 0.000, 0.006),
+        (0.030,  0.080, 90.0, 0.045, 0.032, 0.030, 0.000, 0.007),
+        (0.023,  0.128, 90.0, 0.050, 0.023, 0.023, 0.000, 0.000),
+        (0.017,  0.170, 90.0, 0.047, 0.017, 0.017, 0.000, 0.000),
+        (0.014,  0.195, 90.0, 0.038, 0.013, 0.014, 0.000, 0.000),
     ]
 
     rings = []
@@ -550,21 +685,18 @@ def eval_foot_rings(side, n=16):
             y = cy + v * sa
             z = cz + v * ca
 
-            # Forefoot asymmetry: big toe (medial) longer/fuller than pinky toe (lateral)
             medial = -side * st
             if cz > 0.11:
                 toe_factor = smoothstep(0.11, 0.195, cz)
                 z += 0.014 * toe_factor * medial
                 x -= side * 0.003 * toe_factor * (0.5 + 0.5 * medial)
 
-            # Flat sole resting cleanly on y = 0.000 (with subtle medial arch lift)
             if flat_y is not None and ct < -0.15:
                 lift = arch_lift * max(0.0, medial)
                 y = max(y, flat_y + lift)
                 if ct < -0.35 and lift < 0.002:
                     y = flat_y
 
-            # Calcaneus heel rounding
             if tilt_deg < 60.0 and ct < -0.2:
                 z -= 0.018 * (-ct) * (1.0 - tilt_deg / 65.0)
                 y = max(y, 0.000)
@@ -575,116 +707,75 @@ def eval_foot_rings(side, n=16):
     return rings
 
 
-def cap_16_ring_quads(mesh: QuadMesh, ring, cap_center, cap_normal, region, inward_flip=False):
-    """Close a 16-vertex ring cleanly with a 4x4 all-quad grid."""
-    V = np.array([mesh.verts[i] for i in ring], dtype=np.float64)
-    center = np.array(cap_center, dtype=np.float64)
+def cap_4k_ring_quads(mesh: QuadMesh, ring, cap_center, region, inward_flip=False,
+                      dome_pow=0.85, clamp_y_zero=False):
+    """
+    Close any 4*k-vertex ring cleanly with a k x k all-quad Coons patch grid
+    (zero pole triangles!). Works for n = 16, 20, 24, 32, etc.
+    """
+    n = len(ring)
+    assert n % 4 == 0, f"Ring length must be multiple of 4, got {n}"
+    k = n // 4
 
-    G = [[None] * 5 for _ in range(5)]
-    for c in range(5):
-        G[0][c] = ring[c]
-    for r in range(1, 5):
-        G[r][4] = ring[4 + r]
-    for c in range(3, -1, -1):
-        G[4][c] = ring[8 + (4 - c)]
-    for r in range(3, 0, -1):
-        G[r][0] = ring[12 + (4 - r)]
-
-    b_pos = {}
-    for r in range(5):
-        for c in range(5):
-            if G[r][c] is not None:
-                b_pos[(r, c)] = np.array(mesh.verts[G[r][c]], dtype=np.float64)
-
-    for r in range(1, 4):
-        v = r / 4.0
-        for c in range(1, 4):
-            u = c / 4.0
-            p_lr = (1.0 - u) * b_pos[(r, 0)] + u * b_pos[(r, 4)]
-            p_bt = (1.0 - v) * b_pos[(0, c)] + v * b_pos[(4, c)]
-            p_corner = (
-                (1 - u) * (1 - v) * b_pos[(0, 0)]
-                + u * (1 - v) * b_pos[(0, 4)]
-                + (1 - u) * v * b_pos[(4, 0)]
-                + u * v * b_pos[(4, 4)]
-            )
-            p = p_lr + p_bt - p_corner
-            dome = math.sin(math.pi * u) * math.sin(math.pi * v)
-            p = p + dome * (center - V.mean(axis=0))
-            p[1] = max(0.0, p[1])
-            G[r][c] = mesh.add_vert(p, region)
-
-    for r in range(4):
-        for c in range(4):
-            q = [G[r][c], G[r][c + 1], G[r + 1][c + 1], G[r + 1][c]]
-            if inward_flip:
-                q = q[::-1]
-            mesh.add_quad(*q)
-
-
-def cap_24_ring_quads(mesh: QuadMesh, ring, cap_center, region, inward_flip=False):
-    """Close a 24-vertex ring (crown of head) cleanly with a 6x6 all-quad grid."""
     V = np.array([mesh.verts[i] for i in ring], dtype=np.float64)
     center = np.array(cap_center, dtype=np.float64)
     ring_mean = V.mean(axis=0)
 
-    G = [[None] * 7 for _ in range(7)]
-    for c in range(7):
+    G = [[None] * (k + 1) for _ in range(k + 1)]
+    for c in range(k + 1):
         G[0][c] = ring[c]
-    for r in range(1, 7):
-        G[r][6] = ring[6 + r]
-    for c in range(5, -1, -1):
-        G[6][c] = ring[12 + (6 - c)]
-    for r in range(5, 0, -1):
-        G[r][0] = ring[18 + (6 - r)]
+    for r in range(1, k + 1):
+        G[r][k] = ring[k + r]
+    for c in range(k - 1, -1, -1):
+        G[k][c] = ring[2 * k + (k - c)]
+    for r in range(k - 1, 0, -1):
+        G[r][0] = ring[3 * k + (k - r)]
 
     b_pos = {}
-    for r in range(7):
-        for c in range(7):
+    for r in range(k + 1):
+        for c in range(k + 1):
             if G[r][c] is not None:
                 b_pos[(r, c)] = np.array(mesh.verts[G[r][c]], dtype=np.float64)
 
-    for r in range(1, 6):
-        v = r / 6.0
-        for c in range(1, 6):
-            u = c / 6.0
-            p_lr = (1.0 - u) * b_pos[(r, 0)] + u * b_pos[(r, 6)]
-            p_bt = (1.0 - v) * b_pos[(0, c)] + v * b_pos[(6, c)]
+    for r in range(1, k):
+        v = r / float(k)
+        for c in range(1, k):
+            u = c / float(k)
+            p_lr = (1.0 - u) * b_pos[(r, 0)] + u * b_pos[(r, k)]
+            p_bt = (1.0 - v) * b_pos[(0, c)] + v * b_pos[(k, c)]
             p_corner = (
                 (1 - u) * (1 - v) * b_pos[(0, 0)]
-                + u * (1 - v) * b_pos[(0, 6)]
-                + (1 - u) * v * b_pos[(6, 0)]
-                + u * v * b_pos[(6, 6)]
+                + u * (1 - v) * b_pos[(0, k)]
+                + (1 - u) * v * b_pos[(k, 0)]
+                + u * v * b_pos[(k, k)]
             )
             p = p_lr + p_bt - p_corner
             dome = math.sin(math.pi * u) * math.sin(math.pi * v)
-            p = p + (dome ** 0.75) * (center - ring_mean)
+            p = p + (dome ** dome_pow) * (center - ring_mean)
+            if clamp_y_zero:
+                p[1] = max(0.0, p[1])
             G[r][c] = mesh.add_vert(p, region)
 
-    for r in range(6):
-        for c in range(6):
+    for r in range(k):
+        for c in range(k):
             q = [G[r][c], G[r][c + 1], G[r + 1][c + 1], G[r + 1][c]]
             if inward_flip:
                 q = q[::-1]
             mesh.add_quad(*q)
 
 
-def eval_arm_ring_18(x_abs, side, arm_y=1.482, arm_z=-0.014):
-    """
-    Generate an 18-vertex anatomical cross-section along the arm/wrist
-    (strictly ascending x_abs for np.interp!).
-    """
+def eval_arm_ring_18(x_abs, side, arm_y=1.482):
+    """Generate an 18-vertex anatomical cross-section along the arm/wrist."""
     profile = [
-        # (x_abs, ry_up, ry_dn, rz_f,  rz_b,  y_off, z_off) -- ASCENDING X!
-        (0.225, 0.078, 0.068, 0.074, 0.074,  0.002, -0.012),  # deltoid cap
-        (0.270, 0.068, 0.062, 0.064, 0.066, -0.001, -0.014),  # lower deltoid
-        (0.335, 0.058, 0.058, 0.056, 0.058, -0.002, -0.016),  # mid bicep/tricep
-        (0.405, 0.054, 0.054, 0.053, 0.054, -0.002, -0.018),  # lower bicep
-        (0.478, 0.048, 0.048, 0.048, 0.050, -0.001, -0.022),  # elbow (slight -Z hint)
-        (0.545, 0.051, 0.050, 0.052, 0.051,  0.000, -0.018),  # upper forearm (brachioradialis)
-        (0.620, 0.043, 0.042, 0.045, 0.045,  0.000, -0.014),  # mid forearm
-        (0.688, 0.032, 0.032, 0.037, 0.037,  0.000, -0.011),  # lower forearm
-        (0.738, 0.025, 0.025, 0.034, 0.034,  0.000, -0.010),  # wrist
+        (0.225, 0.078, 0.068, 0.074, 0.074,  0.002, -0.012),
+        (0.270, 0.068, 0.062, 0.064, 0.066, -0.001, -0.014),
+        (0.335, 0.058, 0.058, 0.056, 0.058, -0.002, -0.016),
+        (0.405, 0.054, 0.054, 0.053, 0.054, -0.002, -0.018),
+        (0.478, 0.048, 0.048, 0.048, 0.050, -0.001, -0.022),
+        (0.545, 0.051, 0.050, 0.052, 0.051,  0.000, -0.018),
+        (0.620, 0.043, 0.042, 0.045, 0.045,  0.000, -0.014),
+        (0.688, 0.032, 0.032, 0.037, 0.037,  0.000, -0.011),
+        (0.738, 0.025, 0.025, 0.034, 0.034,  0.000, -0.010),
     ]
     xs = [p[0] for p in profile]
     ry_u = float(np.interp(x_abs, xs, [p[1] for p in profile]))
@@ -912,12 +1003,11 @@ def _extrude_thumb(mesh: QuadMesh, base_ring, side, prefix):
 
 
 def _extrude_ear(mesh: QuadMesh, base_ring, side):
-    """Extrude a sleek, flat, swept-back anatomical ear along the side of the head."""
+    """Extrude a sleek, sculpted anatomical ear along the side of the head."""
     pts0 = np.array([mesh.verts[i] for i in base_ring], dtype=np.float64)
     origin = pts0.mean(axis=0)
 
-    # Swept backward and close to the head (realistic human ear angle ~25 deg!)
-    d_vec = np.array([side * 0.55, 0.04, -0.83], dtype=np.float64)
+    d_vec = np.array([side * 0.56, 0.04, -0.82], dtype=np.float64)
     d_vec /= np.linalg.norm(d_vec)
 
     up_hint = np.array([0.0, 1.0, 0.0])
@@ -928,11 +1018,10 @@ def _extrude_ear(mesh: QuadMesh, base_ring, side):
     rel0 = pts0 - origin
     angs = [math.atan2(np.dot(p, u_up), np.dot(p, u_lat)) for p in rel0]
 
-    # Slimmer laterally, rounded pinna/helix top tapering gently to earlobe bottom
     specs = [
-        (0.006, 0.0065, 0.023,  0.001),
-        (0.013, 0.0065, 0.026,  0.002),
-        (0.018, 0.0040, 0.019,  0.002),
+        (0.006, 0.0062, 0.023, 0.0005),
+        (0.013, 0.0062, 0.026, 0.0010),
+        (0.018, 0.0040, 0.018, 0.0005),
     ]
     prev = base_ring
     for dist, r_thick, r_y, y_lift in specs:
@@ -940,8 +1029,8 @@ def _extrude_ear(mesh: QuadMesh, base_ring, side):
         ring_pts = []
         for a in angs:
             sy = math.sin(a)
-            # Ear wider at upper helix (sy > 0), narrower/tapered at earlobe (sy < 0)
-            lobe_taper = 1.0 + 0.18 * sy
+            # Smooth rounded helix top and slightly narrower earlobe bottom
+            lobe_taper = 1.0 + 0.14 * sy
             p = c + u_lat * (r_thick * lobe_taper * math.cos(a)) + u_up * (r_y * sy)
             ring_pts.append(p)
         nxt = mesh.add_ring(ring_pts, "head")
@@ -964,7 +1053,7 @@ def build_human_base_mesh() -> QuadMesh:
     mesh = QuadMesh()
 
     # -------------------------------------------------------------------------
-    # A. TORSO, NECK & HEAD (24-vertex rings from pelvis y=0.865 to crown y=1.825)
+    # A. TORSO, NECK & HEAD (32-vertex rings from pelvis y=0.865 to crown y=1.825)
     # -------------------------------------------------------------------------
     torso_ys = [
         # Pelvis & abdomen (0..8)
@@ -972,53 +1061,62 @@ def build_human_base_mesh() -> QuadMesh:
         # Armhole zone: 5 bands = 6 rings (9..14)
         1.400, 1.430, 1.460, 1.490, 1.520, 1.545,
         # Neck (15..17)
-        1.565, 1.586, 1.606,
-        # Head & Face (denser vertical rings for crisp chin, lips, nose, orbits, brow, forehead!)
-        1.618, 1.635, 1.652, 1.662, 1.676, 1.694, 1.712, 1.728, 1.748, 1.772, 1.796, 1.815, 1.825,
+        1.565, 1.586, 1.605,
+        # High-density Head & Face rings (every ~9-11 mm through chin/lips/nose/eyes/brow!)
+        1.616, 1.628, 1.640, 1.651, 1.660, 1.670, 1.681, 1.692,
+        1.704, 1.716, 1.726, 1.737, 1.749, 1.766, 1.786, 1.805, 1.818, 1.825,
     ]
     arm_ring_start = 9    # y = 1.400
     arm_ring_end = 14     # y = 1.545 (5 bands)
-    ear_ring_idx = 22     # y = 1.676 -> 1.712 -> 1.728 (ear spans nose-base to eye-level!)
+    ear_ring_idx = 24     # y = 1.681 -> 1.704 -> 1.726 (4 bands? 2 bands = 1.681..1.704, or 3 bands = 1.681..1.716!)
+    # Wait: let's span 3 bands (24->25->26->27 -> y=1.681..1.716, 3.5cm base -> expands to 5.8cm pinna!)
+    # Actually 2 bands on 1.681->1.692->1.704 is 2.3cm; 3 bands 1.681->1.716 has 8-vert loop,
+    # OR 2 bands on 1.692..1.716 -> 6-vert loop (matches _extrude_ear cleanly!). Let's check 1.681..1.716:
+    # Let's use 2 bands: ring 25 (1.692) -> 26 (1.704) -> 27 (1.716) — wait, let's check ear base height!
+    # With 2 bands spanning 1.681 -> 1.726 if we skip 2 bands: 24 (1.681), 25 (1.692), 26 (1.704) is 2.3 cm,
+    # and _extrude_ear flares to r_y=0.029 (5.8 cm total height!) — looks super natural and smooth!
 
     torso_rings = []
     for y in torso_ys:
         if y < 1.555:
             reg = "torso"
-        elif y < 1.610:
+        elif y < 1.608:
             reg = "neck"
         else:
             reg = "head"
-        pts = eval_torso_slice(y, n=24)
+        pts = eval_torso_slice(y, n=N_TORSO)
         torso_rings.append(mesh.add_ring(pts, reg))
 
+    # Left armhole: segs {6, 7, 8, 9} (verts 6..10); Right armhole: segs {22, 23, 24, 25} (verts 22..26)
+    # Left ear: seg 10 (verts 10->11); Right ear: mirror seg 21 (verts 21->22)
     for r_idx in range(len(torso_rings) - 1):
         skip = set()
         if arm_ring_start <= r_idx < arm_ring_end:
-            skip.update({4, 5, 6, 7, 16, 17, 18, 19})
+            skip.update({6, 7, 8, 9, 22, 23, 24, 25})
         if ear_ring_idx <= r_idx < ear_ring_idx + 2:
-            skip.update({6, 17})
+            skip.update({10, 21})
         mesh.stitch_rings(torso_rings[r_idx], torso_rings[r_idx + 1], skip_ranges=skip)
 
-    # Cap crown of head cleanly with 6x6 quad grid
-    cap_24_ring_quads(mesh, torso_rings[-1], [0.0, HEIGHT, -0.005], "head", inward_flip=False)
+    # Cap crown of head cleanly with 8x8 quad grid
+    cap_4k_ring_quads(mesh, torso_rings[-1], [0.0, HEIGHT, -0.005], "head", inward_flip=False, dome_pow=0.75)
 
     # -------------------------------------------------------------------------
     # B. EXTRUDE EARS (symmetric 2-tall x 1-wide -> 6-vert loops)
     # -------------------------------------------------------------------------
     e0, e1, e2 = torso_rings[ear_ring_idx], torso_rings[ear_ring_idx + 1], torso_rings[ear_ring_idx + 2]
-    ear_L = [e0[6], e0[7], e1[7], e2[7], e2[6], e1[6]]
+    ear_L = [e0[10], e0[11], e1[11], e2[11], e2[10], e1[10]]
     _extrude_ear(mesh, ear_L, side=+1)
-    ear_R = [e0[17], e0[18], e1[18], e2[18], e2[17], e1[17]]
+    ear_R = [e0[21], e0[22], e1[22], e2[22], e2[21], e1[21]]
     _extrude_ear(mesh, ear_R, side=-1)
 
     # -------------------------------------------------------------------------
-    # C. PELVIS BIFURCATION -> LEFT & RIGHT LEGS + FEET (16-vert tubes)
+    # C. PELVIS BIFURCATION -> LEFT & RIGHT LEGS + FEET (20-vert tubes)
     # -------------------------------------------------------------------------
-    pelvis_ring = torso_rings[0]  # 24 verts at y = 0.865
+    pelvis_ring = torso_rings[0]  # 32 verts at y = 0.865
     p_front_M = np.array(mesh.verts[pelvis_ring[0]])
-    p_back_M = np.array(mesh.verts[pelvis_ring[12]])
+    p_back_M = np.array(mesh.verts[pelvis_ring[16]])
 
-    floor_rows = [[pelvis_ring[23], pelvis_ring[0], pelvis_ring[1]]]
+    floor_rows = [[pelvis_ring[31], pelvis_ring[0], pelvis_ring[1]]]
     for k in range(1, 6):
         t = k / 6.0
         dip = 0.016 * math.sin(math.pi * t)
@@ -1031,7 +1129,7 @@ def build_human_base_mesh() -> QuadMesh:
         vm = mesh.add_vert(pm, "torso")
         vl = mesh.add_vert(pl, "L_leg")
         floor_rows.append([vr, vm, vl])
-    floor_rows.append([pelvis_ring[13], pelvis_ring[12], pelvis_ring[11]])
+    floor_rows.append([pelvis_ring[17], pelvis_ring[16], pelvis_ring[15]])
 
     for j in range(6):
         r0, m0, l0 = floor_rows[j]
@@ -1040,13 +1138,14 @@ def build_human_base_mesh() -> QuadMesh:
         mesh.add_quad(m0, m1, l1, l0)
 
     leg_top_L = (
-        [pelvis_ring[i] for i in range(1, 12)]
-        + [floor_rows[k][2] for k in range(5, 0, -1)]
+        [pelvis_ring[i] for i in range(1, 16)]              # outer: 1..15 (15 verts)
+        + [floor_rows[k][2] for k in range(5, 0, -1)]       # inner: l5..l1 (5 verts)
     )
     leg_top_R = (
-        [pelvis_ring[i] for i in range(13, 24)]
-        + [floor_rows[k][0] for k in range(1, 6)]
+        [pelvis_ring[i] for i in range(17, 32)]             # outer: 17..31 (15 verts)
+        + [floor_rows[k][0] for k in range(1, 6)]           # inner: r1..r5 (5 verts)
     )
+    assert len(leg_top_L) == N_LEG and len(leg_top_R) == N_LEG
 
     leg_ys = [
         0.825, 0.770, 0.705, 0.635, 0.570, 0.508, 0.450,
@@ -1058,19 +1157,20 @@ def build_human_base_mesh() -> QuadMesh:
     ]:
         prev = top_ring
         for y in leg_ys:
-            pts = eval_leg_slice(y, side, n=16)
+            pts = eval_leg_slice(y, side, n=N_LEG)
             nxt = mesh.add_ring(pts, reg_leg)
             mesh.stitch_rings(nxt, prev)
             prev = nxt
 
-        foot_ring_pts = eval_foot_rings(side, n=16)
+        foot_ring_pts = eval_foot_rings(side, n=N_LEG)
         for fpts in foot_ring_pts:
             nxt = mesh.add_ring(fpts, reg_foot)
             mesh.stitch_rings(nxt, prev)
             prev = nxt
 
         toe_tip_center = [side * 0.097, 0.013, 0.205]
-        cap_16_ring_quads(mesh, prev, toe_tip_center, [0.0, 0.0, 1.0], reg_foot, inward_flip=True)
+        cap_4k_ring_quads(mesh, prev, toe_tip_center, reg_foot, inward_flip=True,
+                          dome_pow=1.0, clamp_y_zero=True)
 
     # -------------------------------------------------------------------------
     # D. SHOULDERS -> LEFT & RIGHT ARMS + HANDS + 5 FINGERS (18-vert tubes)
@@ -1090,18 +1190,21 @@ def build_human_base_mesh() -> QuadMesh:
         assert len(loop) == 18
         return loop
 
-    armhole_L = get_armhole_loop(4)
-    armhole_R = get_armhole_loop(16)
+    armhole_L = get_armhole_loop(6)
+    armhole_R = get_armhole_loop(22)
 
+    # Gently widen & round the armhole oval on the 32-gon torso so deltoid flows smoothly
     for side, ah in [(+1, armhole_L), (-1, armhole_R)]:
         pts = np.array([mesh.verts[i] for i in ah], dtype=np.float64)
         c = pts.mean(axis=0)
         for i_local, vi in enumerate(ah):
             p = np.array(mesh.verts[vi], dtype=np.float64)
+            # Slightly widen front/back Z span of armhole for fuller shoulder socket
+            p[2] = c[2] + (p[2] - c[2]) * 1.18
             if i_local in (0, 4, 9, 13):
                 p = 0.85 * p + 0.15 * c
-                p[0] = side * max(abs(p[0]), 0.185)
-                mesh.verts[vi] = p.tolist()
+            p[0] = side * max(abs(p[0]), 0.185)
+            mesh.verts[vi] = p.tolist()
 
     arm_xs = [
         0.228, 0.268, 0.315, 0.370, 0.425, 0.478,
@@ -1117,15 +1220,15 @@ def build_human_base_mesh() -> QuadMesh:
 
         build_palm_and_fingers(mesh, prev, side)
 
-    # Prune skipped interior vertices of arm/ear holes before subdivision!
     mesh.compact()
     return mesh
 
 
 def refine_and_normalize_mesh(base_mesh: QuadMesh, subdiv_levels=1):
     """
-    Subdivide the base mesh via Catmull-Clark and normalize exact height to
-    1.8288 m (6'0") with soles resting at y = 0.0.
+    Subdivide the base mesh via Catmull-Clark, apply high-resolution anatomical
+    facial/ear/neck sculpting, and normalize exact height to 1.8288 m (6'0")
+    with soles resting at y = 0.0.
     """
     base_info = base_mesh.verify_manifold("base_mesh")
     mesh = base_mesh
@@ -1133,8 +1236,10 @@ def refine_and_normalize_mesh(base_mesh: QuadMesh, subdiv_levels=1):
         mesh = catmull_clark_subdivide(mesh)
         mesh.verify_manifold(f"subdiv_L{lvl + 1}")
 
-    V = np.array(mesh.verts, dtype=np.float64)
+    # Apply crisp post-subdivision anatomical sculpting to head, face, ears & neck!
+    sculpt_head_highres_details(mesh)
 
+    V = np.array(mesh.verts, dtype=np.float64)
     y_min = V[:, 1].min()
     V[:, 1] -= y_min
     raw_height = V[:, 1].max()
@@ -1170,7 +1275,6 @@ def build_mixamo_skeleton(scale=1.0, y_shift=0.0):
         name_to_idx[name] = idx
         return idx
 
-    # --- Spine & Head ---
     add("mixamorig:Hips",         None,                 p(0.0,   0.985,  0.000), "torso")
     add("mixamorig:Spine",        "mixamorig:Hips",     p(0.0,   1.090,  0.004), "torso")
     add("mixamorig:Spine1",       "mixamorig:Spine",    p(0.0,   1.225,  0.002), "torso")
@@ -1179,7 +1283,6 @@ def build_mixamo_skeleton(scale=1.0, y_shift=0.0):
     add("mixamorig:Head",         "mixamorig:Neck",     p(0.0,   1.610,  0.002), "head")
     add("mixamorig:HeadTop_End",  "mixamorig:Head",     [0.0,    HEIGHT, -0.005 * scale], "head")
 
-    # --- Arms & Hands (Mirrored Left=+X, Right=-X) ---
     for side, s_name, tag_p in [(+1, "Left", "L_"), (-1, "Right", "R_")]:
         add(f"mixamorig:{s_name}Shoulder", "mixamorig:Spine2",
             p(side * 0.058, 1.474, -0.005), "torso")
@@ -1190,7 +1293,6 @@ def build_mixamo_skeleton(scale=1.0, y_shift=0.0):
         add(f"mixamorig:{s_name}Hand",     f"mixamorig:{s_name}ForeArm",
             p(side * 0.738, 1.481, -0.010), f"{tag_p}hand")
 
-        # Thumb
         t0 = np.array([side * 0.766, 1.475, 0.030])
         td = np.array([side * 0.68, -0.22, 0.70])
         td /= np.linalg.norm(td)
@@ -1203,7 +1305,6 @@ def build_mixamo_skeleton(scale=1.0, y_shift=0.0):
             add(bname, prev_b, p(tp[0], tp[1], tp[2]), f"{tag_p}thumb")
             prev_b = bname
 
-        # 4 Fingers
         finger_defs = [
             ("Index",  "index",   0.032, 0.080,  0.055),
             ("Middle", "middle",  0.009, 0.090,  0.010),
@@ -1223,7 +1324,6 @@ def build_mixamo_skeleton(scale=1.0, y_shift=0.0):
                 add(bname, prev_b, p(fp[0], fp[1], fp[2]), f"{tag_p}{ftag}")
                 prev_b = bname
 
-    # --- Legs & Feet (Mirrored Left=+X, Right=-X) ---
     for side, s_name, tag_p in [(+1, "Left", "L_"), (-1, "Right", "R_")]:
         add(f"mixamorig:{s_name}UpLeg",   "mixamorig:Hips",
             p(side * 0.096, 0.925, -0.004), f"{tag_p}leg")
@@ -1391,7 +1491,6 @@ def compute_skin_weights(mesh: QuadMesh, bones):
         else:
             W0[vi, best_b] = 1.0
 
-    # Mesh graph Laplacian diffusion
     rows, cols, data = [], [], []
     adj_sets = [set() for _ in range(n_v)]
     for q in mesh.quads:
@@ -1565,7 +1664,6 @@ def export_glb(filepath, V, N, UV, F, joints, weights, bones):
     acc_wgt = add_accessor(bv_wgt, FLOAT, n_v, "VEC4")
     acc_idx = add_accessor(bv_idx, idx_comp, len(I_arr), "SCALAR", [int(I_arr.min())], [int(I_arr.max())])
 
-    # Inverse Bind Matrices (column-major MAT4)
     ibms = np.zeros((len(bones), 16), dtype="<f4")
     for i, b in enumerate(bones):
         m = np.eye(4, dtype=np.float32)

@@ -7,7 +7,7 @@ A fully procedural, zero-external-asset 3D male human model (`human_male_6ft.glb
 ## Highlights
 
 - **Exact 6'0" (`1.8288 m`) Adult Male Proportions**: Grounded in anthropometric averages (soles resting at `Y = 0.0000 m`, arm span `1.8311 m`, bilateral X symmetry, athletic ~`85.5 L` body volume).
-- **Single Continuous Anatomical Mesh**: Constructed as an all-quad branching topology (pelvis bifurcation to legs/feet, torso armholes to arms/palms/10 fingers, sculpted head/face/ears) refined with Catmull-Clark subdivision — **9,650 vertices / 19,296 triangles**, watertight, 100% manifold, zero poles/holes/overlaps (`χ = 2`).
+- **Single Continuous Anatomical Mesh**: Constructed as an all-quad branching topology (pelvis bifurcation to legs/feet, torso armholes to arms/palms/10 fingers, high-resolution sculpted head/face/ears/neck) refined with Catmull-Clark subdivision — **12,074 vertices / 24,144 triangles**, watertight, 100% manifold, zero poles/holes/overlaps (`χ = 2`).
 - **Mixamo-Compatible 65-Bone Skeleton**: Standard **T-pose** (Y-up, +Z forward, palms down, thumbs forward) using canonical `mixamorig:*` bone names and hierarchy including all 10 articulated fingers.
 - **Smooth Region-Aware Blend Weights**: Region-masked capsule seeding followed by mesh-graph Laplacian heat diffusion (`scipy.sparse.linalg.spsolve`) eliminates inner-thigh and inter-finger cross-bleeding while keeping shoulders, hips, knees, elbows, and knuckles smooth under extreme poses.
 - **Zero External Assets or CDN Dependencies**: Both the generator and the interactive WebGL viewer work completely offline.
@@ -54,11 +54,11 @@ python3 -m http.server 8000
 
 | Property | Value |
 | --- | --- |
-| Format | glTF 2.0 Binary (`.glb`), `617.1 KB` |
+| Format | glTF 2.0 Binary (`.glb`), `768.6 KB` |
 | Coordinate System | Right-handed, **Y-up**, **+Z forward**, meters |
 | Height | `1.8288 m` (`6'0.00"`), soles at `Y = 0.0000 m` |
-| Arm Span | `1.8311 m` (`X ∈ [-0.9155, +0.9155] m`) |
-| Geometry | `9,650` vertices, `19,296` triangles (from `9,648` Catmull-Clark quads) |
+| Arm Span | `1.8310 m` (`X ∈ [-0.9155, +0.9155] m`) |
+| Geometry | `12,074` vertices, `24,144` triangles (from `12,072` Catmull-Clark quads) |
 | Topology Integrity | Single connected component, `0` boundary edges, `0` non-manifold edges, `0` winding errors, Euler `χ = 2` |
 | Vertex Attributes | `POSITION` (`VEC3`), `NORMAL` (`VEC3`), `TEXCOORD_0` (`VEC2`), `JOINTS_0` (`VEC4 u8`), `WEIGHTS_0` (`VEC4 f32`) |
 | Skeleton | `65` joints (`mixamorig:Hips` root, full spine/neck/head, shoulders/arms/hands + 5 fingers × 4 joints/hand, legs/feet/toes) |

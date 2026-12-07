@@ -325,7 +325,7 @@ def main():
     ]
     make_grid(d_imgs, 3).save("/Users/markv/hooman/preview_details.png")
 
-    # 3. Dynamic Pose Tests (verifying skeletal skinning & deformation quality!)
+    # 3. Dynamic Pose Tests (verifying skeletal skinning & biomechanical elbow/knee bends!)
     print("Rendering dynamic pose tests...")
     poses = [
         (
@@ -335,8 +335,9 @@ def main():
                 "mixamorig:RightShoulder": (0, 0, 5),
                 "mixamorig:LeftArm": (0, 0, -58),
                 "mixamorig:RightArm": (0, 0, 58),
-                "mixamorig:LeftForeArm": (0, 12, -8),
-                "mixamorig:RightForeArm": (0, -12, 8),
+                # Anatomical elbow flexion: LeftForeArm -Y bends forward, RightForeArm +Y bends forward!
+                "mixamorig:LeftForeArm": (0, -16, 0),
+                "mixamorig:RightForeArm": (0, 16, 0),
                 "mixamorig:LeftHandIndex1": (0, 0, -25),
                 "mixamorig:LeftHandIndex2": (0, 0, -35),
                 "mixamorig:LeftHandMiddle1": (0, 0, -28),
@@ -352,14 +353,15 @@ def main():
         (
             "Pose 2: Waving Hello",
             {
-                "mixamorig:Spine": (0, 0, 6),
-                "mixamorig:Spine1": (0, 0, 5),
-                "mixamorig:Head": (-5, -8, -8),
+                "mixamorig:Spine": (0, 0, 5),
+                "mixamorig:Spine1": (0, 0, 4),
+                "mixamorig:Head": (-5, -8, -6),
                 "mixamorig:LeftShoulder": (0, 0, 14),
-                "mixamorig:LeftArm": (0, 0, 32),
-                "mixamorig:LeftForeArm": (0, 0, 82),
-                "mixamorig:RightArm": (0, 0, 68),
-                "mixamorig:RightForeArm": (0, -20, 15),
+                # Externally rotate shoulder (-85° X -> palm faces +Z forward) then flex elbow (-82° Y)!
+                "mixamorig:LeftArm": (-85, 0, 26),
+                "mixamorig:LeftForeArm": (0, -82, 0),
+                "mixamorig:RightArm": (0, 0, 66),
+                "mixamorig:RightForeArm": (0, 18, 0),
                 "mixamorig:LeftUpLeg": (0, 0, 4),
                 "mixamorig:RightUpLeg": (0, 0, -4),
             },
@@ -373,10 +375,12 @@ def main():
                 "mixamorig:Spine": (6, 8, 0),
                 "mixamorig:Spine1": (4, 8, 0),
                 "mixamorig:Head": (-14, -10, 0),
-                "mixamorig:LeftArm": (0, 35, -62),
-                "mixamorig:LeftForeArm": (0, 75, 0),
-                "mixamorig:RightArm": (0, 42, 62),
-                "mixamorig:RightForeArm": (0, -70, 0),
+                # Left arm swings BACK (+Y), elbow bends FORWARD (-Y)!
+                "mixamorig:LeftArm": (0, 32, -66),
+                "mixamorig:LeftForeArm": (0, -82, 0),
+                # Right arm swings FORWARD (+Y on -X), elbow bends FORWARD (+Y)!
+                "mixamorig:RightArm": (0, 38, 66),
+                "mixamorig:RightForeArm": (0, 82, 0),
                 "mixamorig:LeftUpLeg": (-48, 0, 0),
                 "mixamorig:LeftLeg": (62, 0, 0),
                 "mixamorig:LeftFoot": (-15, 0, 0),
@@ -393,8 +397,10 @@ def main():
                 "mixamorig:Spine": (18, 0, 0),
                 "mixamorig:Spine1": (12, 0, 0),
                 "mixamorig:Head": (-20, 0, 0),
-                "mixamorig:LeftArm": (0, -72, -16),
-                "mixamorig:RightArm": (0, 72, 16),
+                "mixamorig:LeftArm": (0, -68, -16),
+                "mixamorig:LeftForeArm": (0, -24, 0),
+                "mixamorig:RightArm": (0, 68, 16),
+                "mixamorig:RightForeArm": (0, 24, 0),
                 "mixamorig:LeftUpLeg": (-75, 0, 8),
                 "mixamorig:LeftLeg": (98, 0, 0),
                 "mixamorig:LeftFoot": (-23, 0, 0),

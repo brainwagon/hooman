@@ -288,6 +288,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span>Bone Poser (65 Mixamo Bones)</span>
       </div>
       <select id="boneSelect"></select>
+      <div id="boneHint" style="font-size:10.5px;color:var(--muted);margin:-4px 0 7px;line-height:1.35;"></div>
       <div class="slider-row">
         <label style="color:#f07178;">X</label>
         <input type="range" id="rotX" min="-160" max="160" step="1" value="0" />
@@ -825,8 +826,9 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
         "mixamorig:RightShoulder": [0, 0, 5],
         "mixamorig:LeftArm": [0, 0, -56],
         "mixamorig:RightArm": [0, 0, 56],
-        "mixamorig:LeftForeArm": [0, 12, -8],
-        "mixamorig:RightForeArm": [0, -12, 8],
+        // Anatomical elbow hinge: LeftForeArm -Y bends forward, RightForeArm +Y bends forward
+        "mixamorig:LeftForeArm": [0, -16, 0],
+        "mixamorig:RightForeArm": [0, 16, 0],
         "mixamorig:LeftHandIndex1": [0, 0, -20], "mixamorig:LeftHandIndex2": [0, 0, -30],
         "mixamorig:LeftHandMiddle1": [0, 0, -24], "mixamorig:LeftHandMiddle2": [0, 0, -34],
         "mixamorig:LeftHandRing1": [0, 0, -28], "mixamorig:LeftHandRing2": [0, 0, -36],
@@ -840,14 +842,15 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
     wave: {
       rootOffset: [0, 0, 0],
       rots: {
-        "mixamorig:Spine": [0, 0, 6],
-        "mixamorig:Spine1": [0, 0, 5],
-        "mixamorig:Head": [-4, -8, -8],
+        "mixamorig:Spine": [0, 0, 5],
+        "mixamorig:Spine1": [0, 0, 4],
+        "mixamorig:Head": [-4, -8, -6],
         "mixamorig:LeftShoulder": [0, 0, 14],
-        "mixamorig:LeftArm": [0, -10, 34],
-        "mixamorig:LeftForeArm": [0, 0, 82],
+        // External shoulder rotation (-85 X turns palm forward) + true elbow hinge (-82 Y)
+        "mixamorig:LeftArm": [-85, 0, 26],
+        "mixamorig:LeftForeArm": [0, -82, 0],
         "mixamorig:RightArm": [0, 0, 66],
-        "mixamorig:RightForeArm": [0, -16, 12],
+        "mixamorig:RightForeArm": [0, 18, 0],
         "mixamorig:LeftUpLeg": [0, 0, 4],
         "mixamorig:RightUpLeg": [0, 0, -4],
       },
@@ -859,10 +862,10 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
         "mixamorig:Spine": [6, 9, 0],
         "mixamorig:Spine1": [4, 9, 0],
         "mixamorig:Head": [-14, -12, 0],
-        "mixamorig:LeftArm": [0, 36, -62],
-        "mixamorig:LeftForeArm": [0, 75, 0],
-        "mixamorig:RightArm": [0, 42, 62],
-        "mixamorig:RightForeArm": [0, -70, 0],
+        "mixamorig:LeftArm": [0, 34, -66],
+        "mixamorig:LeftForeArm": [0, -82, 0],
+        "mixamorig:RightArm": [0, 38, 66],
+        "mixamorig:RightForeArm": [0, 82, 0],
         "mixamorig:LeftUpLeg": [-48, 0, 0],
         "mixamorig:LeftLeg": [62, 0, 0],
         "mixamorig:LeftFoot": [-15, 0, 0],
@@ -877,8 +880,10 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
         "mixamorig:Spine": [18, 0, 0],
         "mixamorig:Spine1": [12, 0, 0],
         "mixamorig:Head": [-22, 0, 0],
-        "mixamorig:LeftArm": [0, -72, -16],
-        "mixamorig:RightArm": [0, 72, 16],
+        "mixamorig:LeftArm": [0, -68, -16],
+        "mixamorig:LeftForeArm": [0, -24, 0],
+        "mixamorig:RightArm": [0, 68, 16],
+        "mixamorig:RightForeArm": [0, 24, 0],
         "mixamorig:LeftUpLeg": [-75, 0, 8],
         "mixamorig:LeftLeg": [98, 0, 0],
         "mixamorig:LeftFoot": [-23, 0, 0],
@@ -895,10 +900,10 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
         "mixamorig:Head": [-12, 0, 0],
         "mixamorig:LeftShoulder": [0, 0, 16],
         "mixamorig:RightShoulder": [0, 0, -16],
-        "mixamorig:LeftArm": [0, -10, 44],
-        "mixamorig:RightArm": [0, 10, -44],
-        "mixamorig:LeftForeArm": [0, 0, 26],
-        "mixamorig:RightForeArm": [0, 0, -26],
+        "mixamorig:LeftArm": [-68, 0, 50],
+        "mixamorig:RightArm": [-68, 0, -50],
+        "mixamorig:LeftForeArm": [0, -24, 0],
+        "mixamorig:RightForeArm": [0, 24, 0],
         "mixamorig:LeftUpLeg": [0, 0, 8],
         "mixamorig:RightUpLeg": [0, 0, -8],
       },
@@ -918,8 +923,8 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
       r["mixamorig:RightShoulder"] = [0, 0, 4 - b * 2.2];
       r["mixamorig:LeftArm"] = [0, -4, -64 - b * 2.0];
       r["mixamorig:RightArm"] = [0, 4, 64 + b * 2.0];
-      r["mixamorig:LeftForeArm"] = [0, 16, -10];
-      r["mixamorig:RightForeArm"] = [0, -16, 10];
+      r["mixamorig:LeftForeArm"] = [0, -16, 0];
+      r["mixamorig:RightForeArm"] = [0, 16, 0];
     } else if (animName === "walk") {
       const w = t * 4.4;
       const s = Math.sin(w), c = Math.cos(w);
@@ -934,10 +939,11 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
       r["mixamorig:RightUpLeg"] = [s * 28, 0, 0];
       r["mixamorig:RightLeg"] = [Math.max(0, c) * 44 + 6, 0, 0];
       r["mixamorig:RightFoot"] = [-s * 12, 0, 0];
+      // Opposite arm swing + natural forward elbow flexion (Left -Y, Right +Y)
       r["mixamorig:LeftArm"] = [0, s * 22, -68];
-      r["mixamorig:LeftForeArm"] = [0, Math.max(0, -s) * 28 + 12, -6];
+      r["mixamorig:LeftForeArm"] = [0, -(Math.max(0, -s) * 28 + 14), 0];
       r["mixamorig:RightArm"] = [0, s * 22, 68];
-      r["mixamorig:RightForeArm"] = [0, -(Math.max(0, s) * 28 + 12), 6];
+      r["mixamorig:RightForeArm"] = [0, Math.max(0, s) * 28 + 14, 0];
     } else if (animName === "run") {
       const w = t * 7.2;
       const s = Math.sin(w), c = Math.cos(w);
@@ -952,29 +958,32 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
       r["mixamorig:RightUpLeg"] = [s * 48 - 6, 0, 0];
       r["mixamorig:RightLeg"] = [Math.max(0, c) * 76 + 18, 0, 0];
       r["mixamorig:RightFoot"] = [-s * 18, 0, 0];
-      r["mixamorig:LeftArm"] = [0, s * 42, -62];
-      r["mixamorig:LeftForeArm"] = [0, 68 + s * 14, 0];
-      r["mixamorig:RightArm"] = [0, s * 42, 62];
-      r["mixamorig:RightForeArm"] = [0, -68 + s * 14, 0];
+      r["mixamorig:LeftArm"] = [0, s * 40, -64];
+      r["mixamorig:LeftForeArm"] = [0, -(74 - s * 14), 0];
+      r["mixamorig:RightArm"] = [0, s * 40, 64];
+      r["mixamorig:RightForeArm"] = [0, 74 + s * 14, 0];
     } else if (animName === "wave") {
       const w = Math.sin(t * 5.2);
-      r["mixamorig:Spine"] = [0, 0, 5 + w * 2];
-      r["mixamorig:Spine1"] = [0, 0, 4 + w * 2];
-      r["mixamorig:Head"] = [-4, -8, -6 - w * 3];
+      r["mixamorig:Spine"] = [0, 0, 4 + w * 2];
+      r["mixamorig:Spine1"] = [0, 0, 3 + w * 2];
+      r["mixamorig:Head"] = [-4, -8, -5 - w * 3];
       r["mixamorig:LeftShoulder"] = [0, 0, 14];
-      r["mixamorig:LeftArm"] = [0, -10, 32];
-      r["mixamorig:LeftForeArm"] = [0, 0, 80 + w * 20];
-      r["mixamorig:LeftHand"] = [0, 0, w * 14];
+      // External shoulder rotation (-85 X) puts elbow hinge in the front plane!
+      r["mixamorig:LeftArm"] = [-85, 0, 26];
+      r["mixamorig:LeftForeArm"] = [0, -82 + w * 22, 0];
+      r["mixamorig:LeftHand"] = [0, w * 12, 0];
       r["mixamorig:RightArm"] = [0, 0, 66];
-      r["mixamorig:RightForeArm"] = [0, -16, 12];
+      r["mixamorig:RightForeArm"] = [0, 18, 0];
     } else if (animName === "squat") {
-      const u = 0.5 - 0.5 * Math.cos(t * 2.2); // 0 -> 1 -> 0
+      const u = 0.5 - 0.5 * Math.cos(t * 2.2);
       rootOffset = [0, -0.25 * u, 0];
       r["mixamorig:Spine"] = [18 * u, 0, 0];
       r["mixamorig:Spine1"] = [12 * u, 0, 0];
       r["mixamorig:Head"] = [-22 * u, 0, 0];
-      r["mixamorig:LeftArm"] = [0, -72 * u, -62 + 46 * u];
-      r["mixamorig:RightArm"] = [0, 72 * u, 62 - 46 * u];
+      r["mixamorig:LeftArm"] = [0, -68 * u, -62 + 46 * u];
+      r["mixamorig:LeftForeArm"] = [0, -14 - 14 * u, 0];
+      r["mixamorig:RightArm"] = [0, 68 * u, 62 - 46 * u];
+      r["mixamorig:RightForeArm"] = [0, 14 + 14 * u, 0];
       r["mixamorig:LeftUpLeg"] = [-76 * u, 0, 8 * u];
       r["mixamorig:LeftLeg"] = [100 * u, 0, 0];
       r["mixamorig:LeftFoot"] = [-24 * u, 0, 0];
@@ -1487,6 +1496,21 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
     updateWeightVisBuffer();
   }
 
+  function getBoneHint(name) {
+    if (name === "mixamorig:LeftForeArm") return "Elbow hinge: Y (-145°..0°) bends forward; X pronates/supinates";
+    if (name === "mixamorig:RightForeArm") return "Elbow hinge: Y (0°..+145°) bends forward; X pronates/supinates";
+    if (name === "mixamorig:LeftArm") return "Shoulder: -Z lowers, -Y swings fwd, -X turns palm fwd";
+    if (name === "mixamorig:RightArm") return "Shoulder: +Z lowers, +Y swings fwd, -X turns palm fwd";
+    if (name.endsWith("Leg") && !name.endsWith("UpLeg")) return "Knee hinge: X (0°..+140°) bends backward";
+    if (name.endsWith("UpLeg")) return "Hip: -X lifts thigh forward, +X extends backward";
+    if (name.endsWith("Foot")) return "Ankle: +X points toes down, -X pulls toes up";
+    if (name.includes("LeftHand") && !name.endsWith("Hand")) return "Left finger: -Z curls inward toward palm";
+    if (name.includes("RightHand") && !name.endsWith("Hand")) return "Right finger: +Z curls inward toward palm";
+    if (name.includes("Spine") || name.includes("Neck") || name.includes("Head"))
+      return "Axis guide: +X leans/nods forward, Y turns left/right, Z tilts";
+    return "Local XYZ Euler rotation around joint center";
+  }
+
   function syncSlidersToBone() {
     if (!state.model || !state.model.bones.length) return;
     const b = state.model.bones[state.selectedBone];
@@ -1495,6 +1519,8 @@ const EMBEDDED_GLB_B64 = "__EMBEDDED_GLB_B64__";
       document.getElementById("rot" + ax).value = Math.round(r[i]);
       document.getElementById("rot" + ax + "Val").textContent = Math.round(r[i]) + "°";
     });
+    const hintEl = document.getElementById("boneHint");
+    if (hintEl) hintEl.textContent = getBoneHint(b.name);
   }
 
   function mirrorBoneName(name) {
