@@ -31,12 +31,14 @@ python3 -m http.server 8000
 - **Camera**: Drag to orbit, Right-drag or `Shift`+drag to pan, scroll to zoom, plus one-click views (`Front`, `3/4`, `Side`, `Back`, `Head`, `Left Hand`) and turntable auto-rotate.
 - **Live Procedural Animations**: `Breathing`, `Walk`, `Run`, `Wave`, and `Squat` with Play/Pause and speed control.
 - **Preset Poses**: Smoothly transitions between `T-Pose`, `A-Pose`, `Wave`, `Stride`, `Squat`, and `Victory`.
+- **Interactive 3D IK**: Enable IK to move wrist, ankle, pelvis, and gaze targets; drag cyan elbow/knee pole handles to steer bends. `Alt`-drag moves a handle on the floor plane. Axis sliders, auto-spine/clavicle, flat-foot and grounding options, and IK-to-FK baking are included.
 - **65-Bone Interactive Poser**: Pick any `mixamorig:*` bone from the grouped dropdown — or click a joint directly in the 3D skeleton overlay — and rotate X/Y/Z interactively, with optional **Mirror Left ↔ Right** posing.
+- **Pose/IK JSON I/O**: Import/export `pose-hooman` FK pose JSON and `ik-hooman` IK target JSON, alongside `.glb` loading.
 - **Inspection Overlays**:
   - **Skeleton & Joints Overlay** (3D X-ray bones + clickable joint nodes)
   - **Skin-Weight Heatmap** (visualizes the selected bone's `WEIGHTS_0` influence directly on the mesh)
   - **Wireframe Overlay**, **Floor Grid & 6'0" Scale Bar**, and **4 Material Finishes**
-  - **Drag & Drop** any `.glb` file onto the viewport to inspect it.
+  - **Drag & Drop** `.glb`, FK pose JSON, or IK spec JSON onto the viewer.
 
 ---
 
