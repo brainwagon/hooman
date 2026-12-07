@@ -1,0 +1,43 @@
+{
+  "name": "Reach Overhead",
+  "hips": {
+    "offset": [0.0, -0.04, 0.0],
+    "rotation": [2, 10, 0]
+  },
+  "spine_lean": {
+    "target": [0.22, 1.85, 0.45],
+    "weight": 0.40
+  },
+  "auto_spine_reach": true,
+  "auto_clavicle": true,
+  "look_at": [0.24, 1.98, 0.48],
+  "targets": {
+    "LeftHand": {
+      "pos": [0.22, 1.94, 0.42],
+      "pole": [0.48, 1.48, 0.05]
+    },
+    "RightHand": {
+      "pos": [-0.36, 1.02, 0.16],
+      "pole": [-0.46, 1.12, -0.35]
+    },
+    "LeftFoot": {
+      "pos": [0.15, 0.088, 0.18],
+      "pole": [0.20, 0.52, 0.70],
+      "keep_flat": true,
+      "yaw_deg": 12
+    },
+    "RightFoot": {
+      "pos": [-0.15, 0.088, -0.14],
+      "pole": [-0.20, 0.52, 0.40],
+      "keep_flat": true,
+      "yaw_deg": -14
+    }
+  },
+  "fk_overrides": {
+    "LeftHandIndex1": [0, 0, -25], "LeftHandIndex2": [0, 0, -35],
+    "LeftHandMiddle1": [0, 0, -28], "LeftHandMiddle2": [0, 0, -38],
+    "LeftHandRing1": [0, 0, -32], "LeftHandRing2": [0, 0, -40],
+    "LeftHandPinky1": [0, 0, -35], "LeftHandPinky2": [0, 0, -40]
+  },
+  "ground_feet": true
+}

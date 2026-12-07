@@ -1,0 +1,37 @@
+{
+  "name": "Crouch Touch Floor",
+  "hips": {
+    "offset": [0.0, -0.39, -0.04],
+    "rotation": [18, -8, 0]
+  },
+  "spine_lean": {
+    "target": [-0.08, 0.25, 0.42],
+    "weight": 0.55
+  },
+  "auto_spine_reach": true,
+  "auto_clavicle": true,
+  "look_at": [-0.08, 0.12, 0.44],
+  "targets": {
+    "RightHand": {
+      "pos": [-0.08, 0.16, 0.40],
+      "pole": [-0.38, 0.65, -0.05]
+    },
+    "LeftHand": {
+      "pos": [0.36, 0.72, -0.12],
+      "pole": [0.46, 0.92, -0.45]
+    },
+    "LeftFoot": {
+      "pos": [0.18, 0.088, 0.16],
+      "pole": [0.28, 0.48, 0.68],
+      "keep_flat": true,
+      "yaw_deg": 18
+    },
+    "RightFoot": {
+      "pos": [-0.18, 0.088, -0.10],
+      "pole": [-0.28, 0.48, 0.46],
+      "keep_flat": true,
+      "yaw_deg": -16
+    }
+  },
+  "ground_feet": true
+}

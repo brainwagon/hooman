@@ -1,0 +1,43 @@
+{
+  "name": "Martial Arts High Kick",
+  "hips": {
+    "offset": [0.0, -0.04, 0.0],
+    "rotation": [-12, 18, 6]
+  },
+  "auto_spine_reach": false,
+  "auto_clavicle": true,
+  "look_at": [-0.06, 1.35, 1.30],
+  "targets": {
+    "RightFoot": {
+      "pos": [-0.06, 1.24, 0.70],
+      "pole": [-0.14, 1.55, 0.35],
+      "keep_flat": false
+    },
+    "LeftFoot": {
+      "pos": [0.10, 0.088, -0.04],
+      "pole": [0.18, 0.50, 0.60],
+      "keep_flat": true,
+      "yaw_deg": 24
+    },
+    "LeftHand": {
+      "pos": [0.22, 1.34, 0.36],
+      "pole": [0.42, 1.06, -0.10]
+    },
+    "RightHand": {
+      "pos": [-0.18, 1.40, 0.40],
+      "pole": [-0.42, 1.12, -0.05]
+    }
+  },
+  "fk_overrides": {
+    "RightFoot": [28, 0, 0],
+    "LeftHandIndex1": [0, 0, -78], "LeftHandIndex2": [0, 0, -90],
+    "LeftHandMiddle1": [0, 0, -82], "LeftHandMiddle2": [0, 0, -92],
+    "LeftHandRing1": [0, 0, -84], "LeftHandRing2": [0, 0, -92],
+    "LeftHandPinky1": [0, 0, -86], "LeftHandPinky2": [0, 0, -90],
+    "RightHandIndex1": [0, 0, 78], "RightHandIndex2": [0, 0, 90],
+    "RightHandMiddle1": [0, 0, 82], "RightHandMiddle2": [0, 0, 92],
+    "RightHandRing1": [0, 0, 84], "RightHandRing2": [0, 0, 92],
+    "RightHandPinky1": [0, 0, 86], "RightHandPinky2": [0, 0, 90]
+  },
+  "ground_feet": true
+}
