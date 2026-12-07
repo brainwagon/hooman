@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the 100% self-contained interactive HTML/WebGL viewer (`viewer.html`)
+Builds the 100% self-contained interactive HTML/WebGL viewer (`index.html`)
 by embedding `human_male_6ft.glb` as base64 (while also supporting live HTTP
 fetching, interactive 3D Inverse Kinematics, and drag-and-drop of .glb,
 pose-hooman FK .json, and ik-hooman IK .json files).
@@ -11,8 +11,9 @@ Zero external CDN dependencies — works offline and directly over file://.
 import base64
 from pathlib import Path
 
-GLB_PATH = Path("/Users/markv/hooman/human_male_6ft.glb")
-OUT_PATH = Path("/Users/markv/hooman/viewer.html")
+ROOT_DIR = Path(__file__).resolve().parent
+GLB_PATH = ROOT_DIR / "human_male_6ft.glb"
+OUT_PATH = ROOT_DIR / "index.html"
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">

@@ -4,7 +4,7 @@ description: >-
   Pose, animate, validate, render, and export the procedural 6'0" male Mixamo-rigged
   human model (human_male_6ft.glb). Use this skill whenever the user asks to pose
   the character, create a custom posture or gesture, render posed views, export a
-  posed GLB, add a new preset pose to viewer.html, or verify joint biomechanics on
+  posed GLB, add a new preset pose to index.html, or verify joint biomechanics on
   the hooman rig.
 ---
 
@@ -12,7 +12,7 @@ description: >-
 
 This skill guides you through creating anatomically realistic poses for
 [human_male_6ft.glb](../../../human_male_6ft.glb), verifying them visually, and
-exporting posed `.glb` files or adding presets to [viewer.html](../../../viewer.html).
+exporting posed `.glb` files or adding presets to [index.html](../../../index.html).
 
 ## Coordinate System & Golden Biomechanical Rules
 
@@ -73,7 +73,7 @@ for all 65 bones, ROM limits, and pose recipes):
        --out-glb posed_character.glb
      ```
      (Add `--bake-mesh` only if the user explicitly wants a static baked mesh with no skin deformation.)
-   - **Register as a Preset in `viewer.html`**:
+   - **Register as a Preset in `index.html`**:
      Add the pose entry to `POSES` (and a button in `#poseButtons`) inside
      [build_viewer.py](../../../build_viewer.py), then rebuild:
      ```bash

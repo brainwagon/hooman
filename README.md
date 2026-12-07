@@ -14,17 +14,17 @@ A fully procedural, zero-external-asset 3D male human model (`human_male_6ft.glb
 
 ---
 
-## Interactive 3D Viewer (`viewer.html`)
+## Interactive 3D Viewer (`index.html`)
 
-Open `viewer.html` directly in any modern browser (double-click or `open viewer.html`) — no local server or internet connection is required because `human_male_6ft.glb` is embedded inside it (and when served over HTTP, it automatically fetches the live `human_male_6ft.glb` on disk).
+Open `index.html` directly in any modern browser (double-click or `open index.html`) — no local server or internet connection is required because `human_male_6ft.glb` is embedded inside it (and when served over HTTP, it automatically fetches the live `human_male_6ft.glb` on disk).
 
 ```bash
 # macOS — open directly from disk:
-open viewer.html
+open index.html
 
 # Or serve locally over HTTP:
 python3 -m http.server 8000
-# then visit http://localhost:8000/viewer.html
+# then visit http://localhost:8000/
 ```
 
 ### Viewer Controls & Features
@@ -80,7 +80,7 @@ Requires Python 3 with `numpy`, `scipy`, and `Pillow` (for offline PNG previews)
 # 1. Regenerate human_male_6ft.glb (edit proportions/sculpting in generate_human.py)
 python3 generate_human.py
 
-# 2. Rebuild the self-contained viewer.html with the updated GLB embedded
+# 2. Rebuild the self-contained index.html with the updated GLB embedded
 python3 build_viewer.py
 
 # 3. Render offline verification sheets (preview_tpose.png, preview_details.png, preview_poses.png)
@@ -118,9 +118,9 @@ This repository includes two Antigravity workspace skills under `.agents/skills/
 ## Repository Contents
 
 - `human_male_6ft.glb` — Rigged 6'0" male human model (glTF 2.0 binary)
-- `viewer.html` — Standalone, zero-dependency interactive WebGL viewer & bone poser
+- `index.html` — Standalone, zero-dependency interactive WebGL viewer & bone poser
 - `generate_human.py` — Procedural all-quad mesh, Catmull-Clark subdivision, Mixamo rig, Laplacian skinning, and GLB 2.0 exporter
-- `build_viewer.py` — Generates `viewer.html` with `human_male_6ft.glb` embedded
+- `build_viewer.py` — Generates `index.html` with `human_male_6ft.glb` embedded
 - `render_preview.py` — Pure-Python GLB loader, LBS poser, and software rasterizer for visual verification
 - `.agents/skills/pose-hooman/` — FK posing skill (`SKILL.md`, `references/rig_biomechanics.md`, `scripts/pose_character.py`, example poses)
 - `.agents/skills/ik-hooman/` — IK posing skill (`SKILL.md`, `references/ik_spec.md`, `scripts/ik_pose.py`, example IK targets)

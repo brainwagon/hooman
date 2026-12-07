@@ -75,7 +75,7 @@ This skill solves **biomechanically constrained Inverse Kinematics** for
        --out-pose-json solved_fk_pose.json
      ```
    - The exported `--out-pose-json` is directly compatible with the `pose-hooman` skill
-     and `viewer.html`'s `POSES` format!
+     and the viewer's `POSES` format!
 
 ## Quick Inline Example
 
